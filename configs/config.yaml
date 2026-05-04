@@ -1,0 +1,97 @@
+# @package _global_
+
+defaults:
+  - model: facenet_wav2vec2
+  - train: default
+  - eval: biometric
+  - demo: streamlit
+
+# Data configuration
+data:
+  root_dir: "data"
+  images_dir: "data/images"
+  audio_dir: "data/audio"
+  annotations_file: "data/annotations.json"
+  
+  # Preprocessing
+  image_size: 224
+  audio_sample_rate: 16000
+  audio_max_length: 10.0  # seconds
+  
+  # Splits
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+
+# Model configuration
+model:
+  face_encoder:
+    name: "facenet"
+    pretrained: true
+    embedding_dim: 512
+    
+  voice_encoder:
+    name: "wav2vec2"
+    pretrained: "facebook/wav2vec2-base"
+    embedding_dim: 768
+    
+  fusion:
+    method: "concat"  # concat, attention, cross_attention
+    hidden_dim: 256
+    
+  classifier:
+    hidden_dims: [512, 256, 128]
+    dropout: 0.3
+    num_classes: 2  # match/no-match
+
+# Training configuration
+train:
+  batch_size: 32
+  num_epochs: 100
+  learning_rate: 1e-4
+  weight_decay: 1e-5
+  scheduler: "cosine"
+  warmup_steps: 1000
+  
+  # Loss configuration
+  loss:
+    name: "cross_entropy"
+    
+  # Checkpointing
+  save_every: 10
+  eval_every: 5
+  
+# Evaluation configuration
+eval:
+  metrics:
+    - "eer"
+    - "mindcf"
+    - "roc_auc"
+    - "accuracy"
+    
+  thresholds:
+    eer_threshold: true
+    mindcf_threshold: true
+    
+# Demo configuration
+demo:
+  app_type: "streamlit"
+  title: "Cross-Modal Biometric Verification"
+  description: "Verify identity using face and voice features"
+  
+  # Safety settings
+  safety:
+    enable_face_blur: true
+    enable_consent_check: true
+    max_file_size_mb: 50
+    
+# Device configuration
+device: "auto"  # auto, cuda, mps, cpu
+seed: 42
+deterministic: true
+
+# Logging
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  tensorboard: true

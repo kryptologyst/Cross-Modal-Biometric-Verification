@@ -1,0 +1,29 @@
+# @package model
+
+_target_: src.models.biometric_verification.BiometricVerificationModel
+
+face_encoder:
+  _target_: src.encoders.face_encoder.FaceEncoder
+  name: "facenet"
+  pretrained: true
+  embedding_dim: 512
+  
+voice_encoder:
+  _target_: src.encoders.voice_encoder.VoiceEncoder
+  name: "wav2vec2"
+  pretrained: "facebook/wav2vec2-base"
+  embedding_dim: 768
+  
+fusion:
+  _target_: src.fusion.cross_modal_fusion.CrossModalFusion
+  method: "concat"
+  face_dim: 512
+  voice_dim: 768
+  hidden_dim: 256
+  
+classifier:
+  _target_: src.decoders.biometric_classifier.BiometricClassifier
+  input_dim: 256
+  hidden_dims: [512, 256, 128]
+  dropout: 0.3
+  num_classes: 2
